@@ -3,20 +3,29 @@ const figureImage = document.querySelector('#figure-image');
 const figureCaption = document.querySelector('#figure-caption');
 const figureTitle = document.querySelector('#figure-title');
 
-function openImage(src, alt, caption, title) {
-  figureImage.src = src;
+function openImage(src, alt, caption, title, preview) {
+  figureImage.src = preview || src;
   figureImage.alt = alt;
   figureCaption.textContent = caption;
   figureTitle.textContent = title;
   dialog.showModal();
   document.documentElement.style.overflow = 'hidden';
+
+  if (!preview || preview === src) return;
+  const fullImage = new Image();
+  fullImage.src = src;
+  fullImage.decode().then(() => {
+    if (dialog.open && figureImage.src === preview) figureImage.src = fullImage.src;
+  }).catch(() => {
+    // Keep the visible preview if the full image cannot be loaded.
+  });
 }
 
 document.querySelectorAll('[data-figure]').forEach(link => {
   link.addEventListener('click', event => {
     event.preventDefault();
     openImage(link.href, link.getAttribute('aria-label'), link.dataset.caption,
-      link.dataset.title);
+      link.dataset.title, link.querySelector('img')?.currentSrc);
   });
 });
 
